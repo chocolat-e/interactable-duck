@@ -1,0 +1,14 @@
+{
+  "name": "Interactable Duck",
+  "tagline": "Robot vịt hai chân in 3D, mã nguồn mở.",
+  "about": "Interactable Duck là robot hai chân cỡ nhỏ, dựa trên Open Duck Mini v2. Khung và vỏ in được bằng máy in FDM phổ thông, khớp dùng servo, dáng đi được huấn luyện trong mô phỏng rồi chuyển sang robot thật. Toàn bộ file CAD, phần mềm và tài liệu đều công khai trong repo này.",
+  "repo": "chocolat-e/interactable-duck",
+  "branch": "main",
+  "maintainer": "chocolat-e",
+  "links": [
+    { "label": "GitHub", "url": "https://github.com/chocolat-e/interactable-duck" },
+    { "label": "Open Duck Mini", "url": "https://github.com/apirrone/Open_Duck_Mini" }
+  ],
+  "wiring": "",
+  "gallery": []
+}

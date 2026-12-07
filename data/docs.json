@@ -1,0 +1,44 @@
+{
+  "sections": [
+    {
+      "title": "Giới thiệu",
+      "pages": [
+        {
+          "slug": "gioi-thieu/tong-quan",
+          "title": "Tổng quan",
+          "file": "docs/01-gioi-thieu/01-tong-quan.md"
+        }
+      ]
+    },
+    {
+      "title": "Phần cứng",
+      "pages": [
+        {
+          "slug": "phan-cung/huong-dan-in",
+          "title": "Hướng dẫn in 3D",
+          "file": "docs/02-phan-cung/01-huong-dan-in.md"
+        },
+        {
+          "slug": "phan-cung/danh-sach-vat-tu",
+          "title": "Danh sách vật tư",
+          "file": "docs/02-phan-cung/02-danh-sach-vat-tu.md"
+        },
+        {
+          "slug": "phan-cung/lap-rap",
+          "title": "Lắp ráp",
+          "file": "docs/02-phan-cung/03-lap-rap.md"
+        }
+      ]
+    },
+    {
+      "title": "Phần mềm",
+      "pages": [
+        {
+          "slug": "phan-mem/cai-dat",
+          "title": "Cài đặt",
+          "file": "docs/03-phan-mem/01-cai-dat.md"
+        }
+      ]
+    }
+  ]
+}

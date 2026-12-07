@@ -1,0 +1,108 @@
+{
+  "files": [
+    {
+      "path": ".nojekyll",
+      "size": 0
+    },
+    {
+      "path": "assets/css/app.css",
+      "size": 20652
+    },
+    {
+      "path": "assets/img/duck.svg",
+      "size": 402
+    },
+    {
+      "path": "assets/js/app.js",
+      "size": 2831
+    },
+    {
+      "path": "assets/js/docs.js",
+      "size": 9762
+    },
+    {
+      "path": "assets/js/duck-viewer.js",
+      "size": 16712
+    },
+    {
+      "path": "assets/js/files.js",
+      "size": 7618
+    },
+    {
+      "path": "assets/js/github.js",
+      "size": 833
+    },
+    {
+      "path": "assets/js/markdown.js",
+      "size": 1597
+    },
+    {
+      "path": "assets/js/overview.js",
+      "size": 4491
+    },
+    {
+      "path": "assets/js/placeholder-duck.js",
+      "size": 2176
+    },
+    {
+      "path": "assets/js/util.js",
+      "size": 2828
+    },
+    {
+      "path": "docs/01-gioi-thieu/01-tong-quan.md",
+      "size": 1148
+    },
+    {
+      "path": "docs/01-gioi-thieu/_meta.json",
+      "size": 30
+    },
+    {
+      "path": "docs/02-phan-cung/01-huong-dan-in.md",
+      "size": 562
+    },
+    {
+      "path": "docs/02-phan-cung/02-danh-sach-vat-tu.md",
+      "size": 598
+    },
+    {
+      "path": "docs/02-phan-cung/03-lap-rap.md",
+      "size": 353
+    },
+    {
+      "path": "docs/02-phan-cung/_meta.json",
+      "size": 29
+    },
+    {
+      "path": "docs/03-phan-mem/01-cai-dat.md",
+      "size": 847
+    },
+    {
+      "path": "docs/03-phan-mem/_meta.json",
+      "size": 28
+    },
+    {
+      "path": "index.html",
+      "size": 16391
+    },
+    {
+      "path": "LICENSE",
+      "size": 11558
+    },
+    {
+      "path": "models/manifest.json",
+      "size": 89
+    },
+    {
+      "path": "project.json",
+      "size": 758
+    },
+    {
+      "path": "README.md",
+      "size": 4359
+    },
+    {
+      "path": "scripts/build_data.py",
+      "size": 4546
+    }
+  ]
+}
