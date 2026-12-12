@@ -71,6 +71,7 @@
     <div class="tabs">
       <a class="tab" data-tab="overview" href="#/overview"><svg class="i"><use href="#i-home" /></svg>Tổng quan</a>
       <a class="tab" data-tab="docs" href="#/docs"><svg class="i"><use href="#i-book" /></svg>Tài liệu</a>
+      <a class="tab hidden" data-tab="wiring" href="#/wiring" id="tab-wiring"><svg class="i"><use href="#i-bolt" /></svg>Sơ đồ điện</a>
       <a class="tab" data-tab="files" href="#/files"><svg class="i"><use href="#i-file" /></svg>Tệp</a>
       <a class="tab" id="tab-prs" target="_blank" rel="noopener"><svg class="i"><use href="#i-pr" /></svg>Pull requests<svg class="ext"><use href="#i-ext" /></svg></a>
       <a class="tab" id="tab-issues" target="_blank" rel="noopener"><svg class="i"><use href="#i-issue" /></svg>Issues<svg class="ext"><use href="#i-ext" /></svg></a>
@@ -179,6 +180,7 @@
         </div>
 
         <div class="overlay-img hidden" id="wiring-overlay"><img id="wiring-img" alt="Sơ đồ đi dây" /></div>
+        <div class="wiring-live hidden" id="wiring-live"></div>
 
         <div class="stage-ui bc">
           <div class="segmented" id="mode">
@@ -198,6 +200,11 @@
           <div class="doc-pager" id="doc-pager"></div>
         </article>
       </div>
+    </section>
+
+    <!-- ================= Sơ đồ điện ================= -->
+    <section class="tab-panel" id="panel-wiring">
+      <div class="wiring-page" id="wiring-page"></div>
     </section>
 
     <!-- ================= Tệp ================= -->

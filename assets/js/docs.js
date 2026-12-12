@@ -1,5 +1,5 @@
 import { DuckViewer, formatSize } from './duck-viewer.js';
-import { renderMarkdown } from './markdown.js';
+import { renderMarkdown, resolvePath } from './markdown.js';
 import { $, escapeHtml, fileUrl, fmtNum, toast } from './util.js';
 
 export function initDocs(ctx) {
@@ -36,7 +36,7 @@ export function initDocs(ctx) {
     }
     if (token !== renderToken) return;
     renderMarkdown(content, text, page.file, ctx.linkFor);
-    await fillEmbeds(content, ctx);
+    await fillEmbeds(content, ctx, page.file);
 
     const prev = pages[i - 1];
     const next = pages[i + 1];
@@ -52,8 +52,25 @@ export function initDocs(ctx) {
   return { show, viewer };
 }
 
-/** Thay các thẻ đặc biệt trong markdown, ví dụ <div data-parts-table></div>, bằng nội dung sinh từ dữ liệu. */
-async function fillEmbeds(root, ctx) {
+/**
+ * Thay các thẻ đặc biệt trong markdown bằng nội dung sinh từ dữ liệu:
+ *   <div data-parts-table></div>                 bảng chi tiết in 3D từ models/manifest.json
+ *   <div data-wiring="duong/dan/so-do.json"></div> sơ đồ điện tương tác (đường dẫn tính từ file markdown)
+ */
+async function fillEmbeds(root, ctx, baseFile) {
+  const wiringSlots = root.querySelectorAll('[data-wiring]');
+  if (wiringSlots.length) {
+    const { mountWiring } = await import('./wiring.js');
+    for (const slot of wiringSlots) {
+      const src = slot.getAttribute('data-wiring') || ctx.project.wiring;
+      const path = src.startsWith('/') || !baseFile ? src.replace(/^\//, '') : resolvePath(src, baseFile);
+      mountWiring(slot, fileUrl(path)).catch((err) => {
+        console.error(err);
+        slot.innerHTML = `<p class="muted">Không tải được sơ đồ điện <code>${escapeHtml(path)}</code>.</p>`;
+      });
+    }
+  }
+
   const slots = root.querySelectorAll('[data-parts-table]');
   if (!slots.length) return;
   const manifest = await ctx.manifest;
@@ -176,18 +193,28 @@ function setupViewer(ctx) {
   });
 
   // Lắp ráp / Tách rời / Sơ đồ điện
+  // project.wiring là ảnh thì hiện ảnh, là file .json thì hiện sơ đồ tương tác
   const wiring = ctx.project.wiring;
+  const live = /\.json$/i.test(wiring || '');
+  let liveMounted = false;
   if (wiring) {
     $('mode-wiring').classList.remove('hidden');
-    $('wiring-img').src = fileUrl(wiring);
+    if (!live) $('wiring-img').src = fileUrl(wiring);
   }
   $('mode').addEventListener('click', (e) => {
     const b = e.target.closest('[data-mode]');
     if (!b) return;
     $('mode').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
     const mode = b.dataset.mode;
-    $('wiring-overlay').classList.toggle('hidden', mode !== 'wiring');
-    if (mode !== 'wiring') viewer.animateExplode(mode === 'exploded' ? 1 : 0);
+    const show = mode === 'wiring';
+    $(live ? 'wiring-live' : 'wiring-overlay').classList.toggle('hidden', !show);
+    if (show && live && !liveMounted) {
+      liveMounted = true;
+      import('./wiring.js')
+        .then(({ mountWiring }) => mountWiring($('wiring-live'), fileUrl(wiring), { fill: true }))
+        .catch(() => toast('Không tải được sơ đồ điện'));
+    }
+    if (!show) viewer.animateExplode(mode === 'exploded' ? 1 : 0);
   });
 
   // Kéo thả STL từ máy

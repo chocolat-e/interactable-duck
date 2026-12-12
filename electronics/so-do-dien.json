@@ -1,0 +1,345 @@
+{
+  "title": "Sơ đồ điện Interactable Duck (dựa trên Open Duck Mini V2)",
+  "size": [1800, 1000],
+  "regions": [
+    { "label": "Hộp pin", "x": 30, "y": 570, "w": 600, "h": 400 },
+    { "label": "Đầu", "x": 680, "y": 30, "w": 1090, "h": 490 },
+    { "label": "Thân", "x": 680, "y": 570, "w": 1090, "h": 400 }
+  ],
+  "parts": [
+    {
+      "id": "cells", "name": "Pin 18650 × 2", "sub": "Nối tiếp 2S · 7.4V (đầy 8.4V)", "kind": "power",
+      "x": 50, "y": 775, "w": 150, "h": 150, "qty": "2 cell + 1 đế pin",
+      "note": "Chọn cell xả dòng cao (ví dụ 3000 mAh, 30 A). Hai cell nằm trong đế pin, mắc nối tiếp. Điểm giữa hai cell đưa về chân BM của BMS để cân bằng.",
+      "ports": [
+        { "id": "p", "side": "r", "at": 67, "label": "+" },
+        { "id": "m", "side": "r", "at": 93, "label": "giữa" },
+        { "id": "n", "side": "r", "at": 119, "label": "−" }
+      ]
+    },
+    {
+      "id": "bms", "name": "Mạch bảo vệ BMS 2S", "sub": "Chống sạc/xả quá", "kind": "power",
+      "x": 260, "y": 775, "w": 120, "h": 150, "qty": "1",
+      "note": "B+, BM, B− nối vào pin. P+ và P− là đầu ra, đồng thời là đầu vào khi sạc.",
+      "ports": [
+        { "id": "bp", "side": "l", "at": 67, "label": "B+" },
+        { "id": "bm", "side": "l", "at": 93, "label": "BM" },
+        { "id": "bn", "side": "l", "at": 119, "label": "B−" },
+        { "id": "pp", "side": "r", "at": 67, "label": "P+" },
+        { "id": "pn", "side": "r", "at": 119, "label": "P−" }
+      ]
+    },
+    {
+      "id": "charger", "name": "Mạch sạc USB-C 2S", "sub": "Tăng áp 5V → 8.4V", "kind": "power",
+      "x": 300, "y": 625, "w": 170, "h": 90, "qty": "1 (có trong sơ đồ gốc, chưa có trong danh sách vật tư)",
+      "note": "Cắm sạc USB-C vào đây. Đầu ra nối song song vào P+ và P− của BMS.",
+      "ports": [
+        { "id": "usb", "side": "t", "at": 40, "label": "USB-C (cắm sạc)" },
+        { "id": "p", "side": "b", "at": 95, "label": "+", "in": true },
+        { "id": "n", "side": "b", "at": 115, "label": "−", "in": true }
+      ]
+    },
+    {
+      "id": "switch", "name": "Công tắc nguồn", "label": "Công tắc", "kind": "conn", "compact": true,
+      "x": 430, "y": 868, "w": 76, "h": 52, "qty": "1",
+      "note": "Theo sơ đồ gốc, công tắc ngắt dây âm (P−) giữa BMS và giắc ra.",
+      "ports": [
+        { "id": "in", "side": "l", "at": 26 },
+        { "id": "out", "side": "r", "at": 26 }
+      ]
+    },
+    {
+      "id": "jack", "name": "Giắc DC 2.1 mm", "label": "DC\n2.1mm", "kind": "conn", "compact": true,
+      "x": 548, "y": 800, "w": 62, "h": 120, "qty": "2",
+      "note": "Đầu ra 7.4V của hộp pin. Từ đây nguồn đi vào UBEC và bảng điều khiển servo.",
+      "ports": [
+        { "id": "p", "side": "l", "at": 42 },
+        { "id": "n", "side": "l", "at": 94 },
+        { "id": "out", "side": "r", "at": 68 }
+      ]
+    },
+
+    {
+      "id": "speaker", "name": "Loa", "sub": "Nối vào ampli", "kind": "actuator",
+      "x": 700, "y": 50, "w": 100, "h": 100, "qty": "1",
+      "ports": [{ "id": "spk", "side": "r", "at": 75 }]
+    },
+    {
+      "id": "amp", "name": "Ampli I2S", "sub": "Khuếch đại cho loa", "kind": "actuator",
+      "x": 830, "y": 50, "w": 140, "h": 100, "qty": "1",
+      "note": "Chân vẽ theo loại MAX98357A phổ biến (VIN, GND, BCLK, LRC, DIN). Nếu mạch của bạn khác, đối chiếu theo nhãn in trên mạch. Cần bật overlay I2S trên Pi.",
+      "ports": [
+        { "id": "spk", "side": "l", "at": 75, "label": "SPK" },
+        { "id": "i2s", "side": "b", "at": 70 }
+      ]
+    },
+    {
+      "id": "mic", "name": "Mic I2S", "sub": "Adafruit I2S MEMS", "kind": "sensor",
+      "x": 995, "y": 50, "w": 140, "h": 100, "qty": "1",
+      "note": "BCLK và LRCL dùng chung chân với ampli. Chân SEL nối GND ngay trên mạch mic (chọn kênh trái).",
+      "ports": [{ "id": "i2s", "side": "b", "at": 70 }]
+    },
+    {
+      "id": "light", "name": "Đèn chiếu", "sub": "3 LED + chóa phản xạ", "kind": "actuator",
+      "x": 1160, "y": 50, "w": 130, "h": 100, "qty": "3 LED + 1 chóa",
+      "note": "Bật/tắt bằng GPIO25 (projector.py). Một chân GPIO chỉ chịu khoảng 16 mA, nếu LED sáng mạnh thì nên đóng ngắt qua transistor.",
+      "ports": [{ "id": "in", "side": "b", "at": 65 }]
+    },
+    {
+      "id": "eyeL", "name": "Mắt trái", "sub": "LED + 100 Ω", "kind": "actuator",
+      "x": 1315, "y": 50, "w": 100, "h": 100, "qty": "1 LED + 1 điện trở 100 Ω",
+      "note": "GPIO24 → điện trở 100 Ω → chân dài (+) của LED. Chân ngắn (−) về GND. Nhấp nháy bằng eyes.py.",
+      "ports": [{ "id": "in", "side": "b", "at": 50 }]
+    },
+    {
+      "id": "eyeR", "name": "Mắt phải", "sub": "LED + 100 Ω", "kind": "actuator",
+      "x": 1430, "y": 50, "w": 100, "h": 100, "qty": "1 LED + 1 điện trở 100 Ω",
+      "note": "GPIO23 → điện trở 100 Ω → chân dài (+) của LED. Chân ngắn (−) về GND.",
+      "ports": [{ "id": "in", "side": "b", "at": 50 }]
+    },
+    {
+      "id": "antL", "name": "Anten trái", "sub": "Servo 9g · PWM", "kind": "actuator",
+      "x": 1545, "y": 50, "w": 105, "h": 100, "qty": "1",
+      "note": "PWM 50 Hz trên GPIO13 (antennas.py). Dây servo 9g: nâu là GND, đỏ là 5V, cam là tín hiệu.",
+      "ports": [{ "id": "in", "side": "b", "at": 52 }]
+    },
+    {
+      "id": "antR", "name": "Anten phải", "sub": "Servo 9g · PWM", "kind": "actuator",
+      "x": 1660, "y": 50, "w": 105, "h": 100, "qty": "1",
+      "note": "PWM 50 Hz trên GPIO12 (antennas.py). Dây servo 9g: nâu là GND, đỏ là 5V, cam là tín hiệu.",
+      "ports": [{ "id": "in", "side": "b", "at": 52 }]
+    },
+    {
+      "id": "camera", "name": "Camera Pi", "sub": "Cáp CSI", "kind": "sensor",
+      "x": 700, "y": 240, "w": 120, "h": 110, "qty": "1",
+      "note": "Pi Zero dùng đầu CSI 22 chân loại nhỏ. Nếu camera dùng cáp 15 chân thì cần cáp chuyển 22 → 15 chân.",
+      "ports": [{ "id": "csi", "side": "r", "at": 70, "label": "CSI" }]
+    },
+    {
+      "id": "ubec", "name": "UBEC 5V", "sub": "Hạ áp 7.4V → 5V", "kind": "power",
+      "x": 700, "y": 380, "w": 130, "h": 115, "qty": "1",
+      "note": "Cấp 5V thẳng vào chân 2 (5V) và chân 6 (GND) của Pi. Đường 5V này cũng nuôi ampli và hai servo anten qua chân 4.",
+      "ports": [
+        { "id": "in", "side": "l", "at": 80, "label": "7.4V" },
+        { "id": "out", "side": "r", "at": 80, "label": "5V" }
+      ]
+    },
+    {
+      "id": "pi", "name": "Raspberry Pi Zero 2 W", "sub": "Bộ xử lý chính · GPIO 40 chân", "kind": "compute",
+      "x": 880, "y": 230, "w": 860, "h": 250, "qty": "1 (kèm thẻ nhớ SD)", "art": "header40",
+      "note": "Header 40 chân phải tự hàn. Cổng micro-USB ghi chữ USB (cổng OTG ở giữa) nối với bảng servo. Không cấp nguồn qua cổng PWR IN vì Pi đã được nuôi từ UBEC qua chân GPIO. Mọi chân GND trên Pi đều thông nhau.",
+      "ports": [
+        { "id": "csi", "side": "l", "at": 80, "label": "CSI" },
+        { "id": "pwr", "side": "l", "at": 230, "label": "5V · GND" },
+        { "id": "amp", "side": "t", "at": 20, "label": "I2S ra" },
+        { "id": "mic", "side": "t", "at": 185, "label": "I2S vào" },
+        { "id": "light", "side": "t", "at": 345, "label": "GPIO25" },
+        { "id": "eyeL", "side": "t", "at": 485, "label": "GPIO24" },
+        { "id": "eyeR", "side": "t", "at": 600, "label": "GPIO23" },
+        { "id": "antL", "side": "t", "at": 717, "label": "GPIO13" },
+        { "id": "antR", "side": "t", "at": 832, "label": "GPIO12" },
+        { "id": "usb", "side": "b", "at": 40, "label": "USB (OTG)" },
+        { "id": "i2c", "side": "b", "at": 170, "label": "I2C" },
+        { "id": "footR", "side": "b", "at": 380, "label": "GPIO27" },
+        { "id": "footL", "side": "b", "at": 610, "label": "GPIO22" }
+      ]
+    },
+
+    {
+      "id": "motor", "name": "Bảng điều khiển servo", "sub": "Waveshare · USB ↔ UART", "kind": "control",
+      "x": 720, "y": 640, "w": 210, "h": 180, "qty": "1",
+      "lines": ["Cấp 7.4V cho bus servo", "Nối Pi qua USB-C"],
+      "note": "Nhận 7.4V qua giắc DC rồi cấp thẳng cho bus servo. Nối với Pi bằng cáp micro-USB ↔ USB-C 15 cm. Với servo Zhongling, bảng này chỉ làm cầu USB ↔ UART bán song công: cần kiểm tra servo dùng cùng mức TTL và đặt đúng tốc độ baud trong phần mềm.",
+      "ports": [
+        { "id": "usb", "side": "t", "at": 110, "label": "USB-C" },
+        { "id": "dc", "side": "l", "at": 110, "label": "DC 7.4V" },
+        { "id": "busB", "side": "r", "at": 120, "label": "Cổng 2" },
+        { "id": "busA", "side": "b", "at": 150, "label": "Cổng 1" }
+      ]
+    },
+    {
+      "id": "imu", "name": "IMU BNO055", "sub": "I2C · địa chỉ 0x28", "kind": "sensor",
+      "x": 975, "y": 600, "w": 150, "h": 110, "qty": "1",
+      "note": "Cảm biến 9 trục có sẵn bộ hợp nhất dữ liệu, xuất thẳng góc nghiêng. Vin nhận 3.3–5V. Gắn chắc vào thân, đúng hướng như trong file cấu hình.",
+      "ports": [{ "id": "i2c", "side": "t", "at": 75 }]
+    },
+    {
+      "id": "legR", "name": "Chân phải", "sub": "5 servo Zhongling · ID 10–14", "kind": "actuator",
+      "x": 1170, "y": 620, "w": 180, "h": 280, "qty": "5 servo + 2 công tắc",
+      "lines": ["ID 10  hông xoay", "ID 11  hông nghiêng", "ID 12  hông gập", "ID 13  gối", "ID 14  cổ chân", "", "+ 2 công tắc bàn chân"],
+      "note": "Các servo nối tiếp nhau (daisy chain) bằng cáp 3 dây. Hai công tắc bàn chân mắc song song: khi chân chạm đất, GPIO27 bị kéo xuống mức thấp.",
+      "ports": [
+        { "id": "foot", "side": "t", "at": 90, "label": "Công tắc chân" },
+        { "id": "bus", "side": "l", "at": 235, "label": "Bus vào" }
+      ]
+    },
+    {
+      "id": "legL", "name": "Chân trái", "sub": "5 servo Zhongling · ID 20–24", "kind": "actuator",
+      "x": 1400, "y": 620, "w": 180, "h": 280, "qty": "5 servo + 2 công tắc",
+      "lines": ["ID 20  hông xoay", "ID 21  hông nghiêng", "ID 22  hông gập", "ID 23  gối", "ID 24  cổ chân", "", "+ 2 công tắc bàn chân"],
+      "note": "Bus đi qua 5 servo chân trái rồi đi tiếp lên cổ. Hai công tắc bàn chân mắc song song trên GPIO22.",
+      "ports": [
+        { "id": "foot", "side": "t", "at": 90, "label": "Công tắc chân" },
+        { "id": "bus", "side": "b", "at": 40, "label": "Bus vào" },
+        { "id": "out", "side": "r", "at": 235, "label": "Bus ra" }
+      ]
+    },
+    {
+      "id": "neck", "name": "Cổ & đầu", "sub": "4 servo · ID 30–33", "kind": "actuator",
+      "x": 1630, "y": 620, "w": 135, "h": 280, "qty": "4 servo",
+      "lines": ["ID 30  cổ gập", "ID 31  đầu gật", "ID 32  đầu xoay", "ID 33  đầu nghiêng"],
+      "note": "Nối tiếp từ cuối chuỗi chân trái, theo sơ đồ gốc.",
+      "ports": [{ "id": "bus", "side": "l", "at": 235, "label": "Bus vào" }]
+    }
+  ],
+
+  "cables": [
+    { "id": "c1", "from": "cells.p", "to": "bms.bp", "wires": [{ "c": "red", "k": "bat", "net": "B+", "a": "+ (đầu dương)", "b": "B+" }] },
+    { "id": "c2", "from": "cells.m", "to": "bms.bm", "wires": [{ "c": "yellow", "k": "bat", "net": "BM", "a": "Điểm giữa 2 cell", "b": "BM (4.2V)" }] },
+    { "id": "c3", "from": "cells.n", "to": "bms.bn", "wires": [{ "c": "black", "k": "gnd", "net": "B−", "a": "− (đầu âm)", "b": "B− (0V)" }] },
+    { "id": "c4", "from": "bms.pp", "to": "jack.p", "wires": [{ "c": "red", "k": "bat", "net": "PACK+", "a": "P+", "b": "+" }] },
+    { "id": "c5", "from": "bms.pn", "to": "switch.in", "wires": [{ "c": "black", "k": "gnd", "net": "PACK−", "a": "P−", "b": "Chân vào" }] },
+    { "id": "c6", "from": "switch.out", "to": "jack.n", "wires": [{ "c": "black", "k": "gnd", "net": "GND", "a": "Chân ra", "b": "−" }] },
+    { "id": "c7", "from": "charger.p", "to": { "splice": "c4", "at": [395, 842] }, "note": "Nối rẽ vào dây P+.", "wires": [{ "c": "red", "k": "bat", "net": "PACK+", "a": "OUT+" }] },
+    { "id": "c8", "from": "charger.n", "to": { "splice": "c5", "at": [415, 894] }, "note": "Nối rẽ vào dây P− (trước công tắc).", "wires": [{ "c": "black", "k": "gnd", "net": "PACK−", "a": "OUT−" }] },
+    {
+      "id": "c9", "from": "jack.out", "to": "ubec.in", "via": [{ "x": 650 }], "note": "Cáp nguồn chính 7.4V từ hộp pin vào robot.",
+      "wires": [
+        { "c": "red", "k": "bat", "net": "PACK+", "a": "+", "b": "IN+" },
+        { "c": "black", "k": "gnd", "net": "GND", "a": "−", "b": "IN−" }
+      ]
+    },
+    {
+      "id": "c10", "from": { "splice": "c9", "at": [650, 750] }, "to": "motor.dc", "note": "Rẽ nhánh 7.4V cho bus servo, cắm vào giắc DC của bảng servo.",
+      "wires": [
+        { "c": "red", "k": "bat", "net": "PACK+", "b": "DC +" },
+        { "c": "black", "k": "gnd", "net": "GND", "b": "DC −" }
+      ]
+    },
+
+    {
+      "id": "c11", "from": "ubec.out", "to": "pi.pwr", "note": "Nuôi Pi qua header GPIO.",
+      "wires": [
+        { "c": "orange", "k": "v5", "net": "5V", "a": "5V", "b": "Chân 2 (5V)" },
+        { "c": "black", "k": "gnd", "net": "GND", "a": "GND", "b": "Chân 6 (GND)" }
+      ]
+    },
+    { "id": "c12", "from": "camera.csi", "to": "pi.csi", "note": "Cáp dẹt CSI.", "wires": [{ "c": "ribbon", "k": "data", "net": "CSI", "a": "Cổng CSI", "b": "Cổng CSI (22 chân)" }] },
+    {
+      "id": "c13", "from": "pi.amp", "to": "amp.i2s", "note": "Âm thanh ra theo chuẩn I2S.",
+      "wires": [
+        { "c": "orange", "k": "v5", "net": "5V", "a": "Chân 4 (5V)", "b": "VIN" },
+        { "c": "black", "k": "gnd", "net": "GND", "a": "Chân 34 (GND)", "b": "GND" },
+        { "c": "purple", "k": "audio", "net": "I2S_BCLK", "a": "Chân 12 (GPIO18 · BCLK)", "b": "BCLK" },
+        { "c": "pink", "k": "audio", "net": "I2S_LRCLK", "a": "Chân 35 (GPIO19 · LRCLK)", "b": "LRC" },
+        { "c": "sky", "k": "audio", "net": "I2S_DOUT", "a": "Chân 40 (GPIO21 · DOUT)", "b": "DIN" }
+      ]
+    },
+    {
+      "id": "c14", "from": "amp.spk", "to": "speaker.spk",
+      "wires": [
+        { "c": "red", "k": "audio", "net": "SPK+", "a": "SPK +", "b": "+" },
+        { "c": "black", "k": "audio", "net": "SPK−", "a": "SPK −", "b": "−" }
+      ]
+    },
+    {
+      "id": "c15", "from": "pi.mic", "to": "mic.i2s", "note": "Thu âm theo chuẩn I2S. SEL của mic nối GND.",
+      "wires": [
+        { "c": "yellow", "k": "v3", "net": "3V3", "a": "Chân 17 (3.3V)", "b": "3V" },
+        { "c": "black", "k": "gnd", "net": "GND", "a": "Chân 39 (GND)", "b": "GND" },
+        { "c": "purple", "k": "audio", "net": "I2S_BCLK", "a": "Chân 12 (GPIO18 · BCLK)", "b": "BCLK" },
+        { "c": "pink", "k": "audio", "net": "I2S_LRCLK", "a": "Chân 35 (GPIO19 · LRCLK)", "b": "LRCL" },
+        { "c": "green", "k": "audio", "net": "I2S_DIN", "a": "Chân 38 (GPIO20 · DIN)", "b": "DOUT" }
+      ]
+    },
+    {
+      "id": "c16", "from": "pi.light", "to": "light.in",
+      "wires": [
+        { "c": "violet", "k": "gpio", "net": "PROJECTOR", "a": "Chân 22 (GPIO25)", "b": "LED +" },
+        { "c": "black", "k": "gnd", "net": "GND", "a": "GND (chung)", "b": "LED −" }
+      ]
+    },
+    {
+      "id": "c17", "from": "pi.eyeL", "to": "eyeL.in",
+      "wires": [
+        { "c": "violet", "k": "gpio", "net": "EYE_L", "a": "Chân 18 (GPIO24)", "b": "100 Ω → LED +" },
+        { "c": "black", "k": "gnd", "net": "GND", "a": "GND (chung)", "b": "LED −" }
+      ]
+    },
+    {
+      "id": "c18", "from": "pi.eyeR", "to": "eyeR.in",
+      "wires": [
+        { "c": "violet", "k": "gpio", "net": "EYE_R", "a": "Chân 16 (GPIO23)", "b": "100 Ω → LED +" },
+        { "c": "black", "k": "gnd", "net": "GND", "a": "GND (chung)", "b": "LED −" }
+      ]
+    },
+    {
+      "id": "c19", "from": "pi.antL", "to": "antL.in",
+      "wires": [
+        { "c": "red", "k": "v5", "net": "5V", "a": "Chân 4 (5V)", "b": "Đỏ (+)" },
+        { "c": "brown", "k": "gnd", "net": "GND", "a": "Chân 30 (GND)", "b": "Nâu (−)" },
+        { "c": "orange", "k": "gpio", "net": "ANT_L_PWM", "a": "Chân 33 (GPIO13 · PWM)", "b": "Cam (tín hiệu)" }
+      ]
+    },
+    {
+      "id": "c20", "from": "pi.antR", "to": "antR.in",
+      "wires": [
+        { "c": "red", "k": "v5", "net": "5V", "a": "Chân 4 (5V)", "b": "Đỏ (+)" },
+        { "c": "brown", "k": "gnd", "net": "GND", "a": "Chân 25 (GND)", "b": "Nâu (−)" },
+        { "c": "orange", "k": "gpio", "net": "ANT_R_PWM", "a": "Chân 32 (GPIO12 · PWM)", "b": "Cam (tín hiệu)" }
+      ]
+    },
+
+    {
+      "id": "c21", "from": "pi.usb", "to": "motor.usb", "via": [{ "y": 545 }], "note": "Cáp micro-USB ↔ USB-C 15 cm. Trên Pi hiện ra cổng nối tiếp /dev/ttyACM0 hoặc /dev/ttyUSB0.",
+      "wires": [{ "c": "usb", "k": "data", "net": "USB", "a": "micro-USB (cổng USB)", "b": "USB-C" }]
+    },
+    {
+      "id": "c22", "from": "pi.i2c", "to": "imu.i2c",
+      "wires": [
+        { "c": "yellow", "k": "v3", "net": "3V3", "a": "Chân 1 (3.3V)", "b": "VIN" },
+        { "c": "black", "k": "gnd", "net": "GND", "a": "Chân 9 (GND)", "b": "GND" },
+        { "c": "sky", "k": "i2c", "net": "SDA", "a": "Chân 3 (GPIO2 · SDA)", "b": "SDA" },
+        { "c": "green", "k": "i2c", "net": "SCL", "a": "Chân 5 (GPIO3 · SCL)", "b": "SCL" }
+      ]
+    },
+    {
+      "id": "c23", "from": "pi.footR", "to": "legR.foot", "note": "GPIO bật điện trở kéo lên trong (pull-up), công tắc đóng thì xuống mức thấp.",
+      "wires": [
+        { "c": "violet", "k": "gpio", "net": "FOOT_R", "a": "Chân 13 (GPIO27)", "b": "Công tắc bàn chân (chân 1)" },
+        { "c": "black", "k": "gnd", "net": "GND", "a": "Chân 14 (GND)", "b": "Công tắc bàn chân (chân 2)" }
+      ]
+    },
+    {
+      "id": "c24", "from": "pi.footL", "to": "legL.foot", "note": "GPIO bật điện trở kéo lên trong (pull-up), công tắc đóng thì xuống mức thấp.",
+      "wires": [
+        { "c": "violet", "k": "gpio", "net": "FOOT_L", "a": "Chân 15 (GPIO22)", "b": "Công tắc bàn chân (chân 1)" },
+        { "c": "black", "k": "gnd", "net": "GND", "a": "Chân 20 (GND)", "b": "Công tắc bàn chân (chân 2)" }
+      ]
+    },
+    {
+      "id": "c25", "from": "motor.busB", "to": "legR.bus", "via": [{ "x": 1145 }], "note": "Cáp bus servo 3 dây. Kiểm tra thứ tự chân trên đầu cắm servo Zhongling trước khi cắm.",
+      "wires": [
+        { "c": "red", "k": "bus", "net": "SERVO_V+", "a": "V+ (7.4V)", "b": "V+ servo ID 10" },
+        { "c": "black", "k": "gnd", "net": "GND", "a": "GND", "b": "GND servo ID 10" },
+        { "c": "white", "k": "bus", "net": "SERVO_DATA", "a": "Tín hiệu (UART)", "b": "Tín hiệu servo ID 10" }
+      ]
+    },
+    {
+      "id": "c26", "from": "motor.busA", "to": "legL.bus", "via": [{ "y": 950 }], "note": "Cáp bus servo 3 dây. Kiểm tra thứ tự chân trên đầu cắm servo Zhongling trước khi cắm.",
+      "wires": [
+        { "c": "red", "k": "bus", "net": "SERVO_V+", "a": "V+ (7.4V)", "b": "V+ servo ID 20" },
+        { "c": "black", "k": "gnd", "net": "GND", "a": "GND", "b": "GND servo ID 20" },
+        { "c": "white", "k": "bus", "net": "SERVO_DATA", "a": "Tín hiệu (UART)", "b": "Tín hiệu servo ID 20" }
+      ]
+    },
+    {
+      "id": "c27", "from": "legL.out", "to": "neck.bus", "note": "Nối tiếp bus từ servo ID 24 sang servo ID 30.",
+      "wires": [
+        { "c": "red", "k": "bus", "net": "SERVO_V+", "a": "V+ servo ID 24", "b": "V+ servo ID 30" },
+        { "c": "black", "k": "gnd", "net": "GND", "a": "GND servo ID 24", "b": "GND servo ID 30" },
+        { "c": "white", "k": "bus", "net": "SERVO_DATA", "a": "Tín hiệu servo ID 24", "b": "Tín hiệu servo ID 30" }
+      ]
+    }
+  ]
+}

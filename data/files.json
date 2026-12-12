@@ -6,7 +6,7 @@
     },
     {
       "path": "assets/css/app.css",
-      "size": 20652
+      "size": 29954
     },
     {
       "path": "assets/img/duck.svg",
@@ -14,11 +14,11 @@
     },
     {
       "path": "assets/js/app.js",
-      "size": 2831
+      "size": 3079
     },
     {
       "path": "assets/js/docs.js",
-      "size": 9762
+      "size": 11096
     },
     {
       "path": "assets/js/duck-viewer.js",
@@ -34,7 +34,7 @@
     },
     {
       "path": "assets/js/markdown.js",
-      "size": 1597
+      "size": 1648
     },
     {
       "path": "assets/js/overview.js",
@@ -47,6 +47,14 @@
     {
       "path": "assets/js/util.js",
       "size": 2828
+    },
+    {
+      "path": "assets/js/wiring-tab.js",
+      "size": 1019
+    },
+    {
+      "path": "assets/js/wiring.js",
+      "size": 29721
     },
     {
       "path": "docs/01-gioi-thieu/01-tong-quan.md",
@@ -62,11 +70,15 @@
     },
     {
       "path": "docs/02-phan-cung/02-danh-sach-vat-tu.md",
-      "size": 598
+      "size": 2365
     },
     {
       "path": "docs/02-phan-cung/03-lap-rap.md",
       "size": 353
+    },
+    {
+      "path": "docs/02-phan-cung/04-so-do-dien.md",
+      "size": 3929
     },
     {
       "path": "docs/02-phan-cung/_meta.json",
@@ -81,8 +93,20 @@
       "size": 28
     },
     {
+      "path": "electronics/open_duck_mini_v2_wiring_diagram.drawio",
+      "size": 30651
+    },
+    {
+      "path": "electronics/open_duck_mini_v2_wiring_diagram.png",
+      "size": 199472
+    },
+    {
+      "path": "electronics/so-do-dien.json",
+      "size": 20146
+    },
+    {
       "path": "index.html",
-      "size": 16391
+      "size": 17024
     },
     {
       "path": "LICENSE",
@@ -94,7 +118,7 @@
     },
     {
       "path": "project.json",
-      "size": 758
+      "size": 799
     },
     {
       "path": "README.md",

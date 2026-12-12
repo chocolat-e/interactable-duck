@@ -1,10 +1,11 @@
 // Khung ứng dụng: đọc project.json, điền thanh trên cùng, và điều hướng giữa các tab theo hash:
-//   #/overview   #/docs/<nhóm>/<trang>   #/files/<đường dẫn tệp>
+//   #/overview   #/docs/<nhóm>/<trang>   #/wiring   #/files/<đường dẫn tệp>
 
 import { $, fetchJson, fileUrl } from './util.js';
 import { initOverview } from './overview.js';
 import { initDocs } from './docs.js';
 import { initFiles } from './files.js';
+import { initWiring } from './wiring-tab.js';
 
 const DEFAULT_PROJECT = { name: 'Interactable Duck', tagline: '', about: '', repo: '', branch: 'main', links: [], gallery: [] };
 
@@ -42,13 +43,14 @@ if (repoUrl) {
 }
 
 // ---------- Điều hướng ----------
-const INIT = { overview: initOverview, docs: initDocs, files: initFiles };
+const INIT = { overview: initOverview, docs: initDocs, wiring: initWiring, files: initFiles };
+if (project.wiring) $('tab-wiring').classList.remove('hidden');
 const tabs = {};
 let current = null;
 
 function route() {
   const [tab, ...rest] = location.hash.replace(/^#\/?/, '').split('/');
-  const name = Object.hasOwn(INIT, tab) ? tab : 'overview';
+  const name = Object.hasOwn(INIT, tab) && (tab !== 'wiring' || project.wiring) ? tab : 'overview';
   const arg = decodeURIComponent(rest.join('/'));
 
   if (name !== current) {

@@ -5,7 +5,7 @@ import { fileUrl } from './util.js';
 const isExternal = (u) => /^([a-z][a-z0-9+.-]*:|\/\/)/i.test(u);
 
 /** Đường dẫn tương đối trong file markdown -> đường dẫn tính từ gốc repo. */
-function resolvePath(href, baseFile) {
+export function resolvePath(href, baseFile) {
   if (href.startsWith('/')) return decodeURIComponent(href.slice(1));
   const baseDir = baseFile.includes('/') ? baseFile.slice(0, baseFile.lastIndexOf('/') + 1) : '';
   return decodeURIComponent(new URL(href, `https://repo.invalid/${fileUrl(baseDir)}`).pathname.slice(1));

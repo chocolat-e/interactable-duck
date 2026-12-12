@@ -9,6 +9,6 @@
     { "label": "GitHub", "url": "https://github.com/chocolat-e/interactable-duck" },
     { "label": "Open Duck Mini", "url": "https://github.com/apirrone/Open_Duck_Mini" }
   ],
-  "wiring": "",
+  "wiring": "electronics/so-do-dien.json",
   "gallery": []
 }

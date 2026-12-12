@@ -7,6 +7,7 @@ Repo này chứa luôn trang web của dự án. Trang là web tĩnh, chạy tr�
 
 - **Tổng quan**: tên, mô tả, người duy trì, thống kê từ GitHub (sao, fork, người đóng góp), mô hình 3D và các commit gần đây.
 - **Tài liệu**: trình xem 3D lớn ở trên, cho phép xem lắp ráp hoặc tách rời, xem từng chi tiết, đổi góc nhìn, bật xuyên thấu và kéo thả STL từ máy vào xem thử. Bên dưới là tài liệu viết bằng markdown trong `docs/`.
+- **Sơ đồ điện**: sơ đồ đấu dây tương tác. Bấm vào linh kiện hoặc dây để xem dây đó nối từ chân nào tới chân nào, kèm bảng kết nối có ô tìm kiếm.
 - **Tệp**: cây thư mục của cả repo, xem trước STL dạng 3D, ảnh, markdown và code, kèm nút tải xuống và mở trên GitHub.
 
 Khi `models/` chưa có STL, trang hiển thị một con vịt tạm dựng từ khối cơ bản.
@@ -16,6 +17,7 @@ Khi `models/` chưa có STL, trang hiển thị một con vịt tạm dựng t�
 ```
 project.json            tên, mô tả, repo, link, ảnh, sơ đồ điện
 models/                 file STL + manifest.json
+electronics/            sơ đồ điện: so-do-dien.json (bản tương tác), ảnh và file Draw.io gốc
 docs/<nhóm>/<trang>.md  tài liệu (nhóm đặt tên trong _meta.json)
 data/                   sinh tự động bởi scripts/build_data.py, không sửa tay
 scripts/build_data.py   sinh manifest, mục lục tài liệu, danh sách tệp
@@ -66,7 +68,17 @@ Sửa `project.json`:
 
 - `links`: thêm Discord hay trang khác vào đây.
 - `gallery`: danh sách đường dẫn ảnh, hiện ở tab Tổng quan.
-- `wiring`: đường dẫn ảnh sơ đồ đi dây. Khi có, khung 3D sẽ hiện thêm nút "Sơ đồ điện".
+- `wiring`: đường dẫn sơ đồ điện, hiện ở tab **Sơ đồ điện** và nút "Sơ đồ điện" trong khung 3D. Là file `.json` thì vẽ sơ đồ tương tác, là ảnh thì hiện ảnh.
+
+## Sửa sơ đồ điện
+
+Sơ đồ tương tác vẽ từ [`electronics/so-do-dien.json`](electronics/so-do-dien.json):
+
+- `parts`: linh kiện, gồm vị trí (`x`, `y`, `w`, `h`), tên, ghi chú và các cổng (`ports`). Mỗi cổng nằm trên một cạnh (`l`, `r`, `t`, `b`), cách góc trên hoặc góc trái một khoảng `at`.
+- `cables`: cáp nối `"linh_kien.cong"` với `"linh_kien.cong"`. Mỗi cáp có một hoặc nhiều dây (`wires`): màu `c`, loại `k` (bat, v5, v3, gnd, gpio, i2c, audio, bus, data), `net`, tên chân ở hai đầu `a` và `b`.
+- Muốn rẽ nhánh từ một cáp khác thì dùng `{ "splice": "<id cáp>", "at": [x, y] }`. Muốn bẻ đường dây qua một làn thì dùng `"via": [{ "x": 650 }]`.
+
+Trong trang tài liệu, viết `<div data-wiring="../../electronics/so-do-dien.json"></div>` để nhúng sơ đồ.
 
 ## Chạy trên máy
 

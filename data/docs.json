@@ -27,6 +27,11 @@
           "slug": "phan-cung/lap-rap",
           "title": "Lắp ráp",
           "file": "docs/02-phan-cung/03-lap-rap.md"
+        },
+        {
+          "slug": "phan-cung/so-do-dien",
+          "title": "Sơ đồ điện",
+          "file": "docs/02-phan-cung/04-so-do-dien.md"
         }
       ]
     },
