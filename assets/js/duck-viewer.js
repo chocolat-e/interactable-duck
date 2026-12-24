@@ -14,6 +14,7 @@ const FIT_SIZE = 2; // mô hình luôn được chuẩn hoá về kích thước
 const HIGHLIGHT = new THREE.Color('#ffc83d');
 const ACTIVE_GLOW = new THREE.Color('#ffd166');
 const ZERO_COLOR = new THREE.Color(0x000000);
+const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const VIEWS = {
   iso: [1, 0.55, 1.15],
   front: [0, 0.12, 1],
@@ -37,7 +38,70 @@ const AUTO_MIRROR_FILES = new Set([
 ]);
 
 const baseName = (path) => path.split('/').pop().replace(/\.stl$/i, '');
+const fileKey = (p) => (p.file ? p.file.split('/').pop().toLowerCase() : '');
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+function mergeColoredGeometries(entries) {
+  const parts = entries.map(({ geo: raw, color }) => {
+    const g = raw.index ? raw.toNonIndexed() : raw.clone();
+    if (!g.attributes.normal) g.computeVertexNormals();
+    raw.dispose();
+    return { g, color: new THREE.Color(color) };
+  });
+
+  let totalVerts = 0;
+  for (const { g } of parts) totalVerts += g.attributes.position.count;
+
+  const positions = new Float32Array(totalVerts * 3);
+  const normals = new Float32Array(totalVerts * 3);
+  const colors = new Float32Array(totalVerts * 3);
+
+  let offset = 0;
+  for (const { g, color } of parts) {
+    const pos = g.attributes.position.array;
+    const norm = g.attributes.normal.array;
+    positions.set(pos, offset);
+    normals.set(norm, offset);
+    for (let i = 0; i < pos.length; i += 3) {
+      colors[offset + i] = color.r;
+      colors[offset + i + 1] = color.g;
+      colors[offset + i + 2] = color.b;
+    }
+    offset += pos.length;
+    g.dispose();
+  }
+
+  const merged = new THREE.BufferGeometry();
+  merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  merged.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return merged;
+}
+
+/** Tạo hình khối servo STS3215 dễ nhận diện (vỏ xám xanh + sọc xanh + đĩa trục nhôm sáng). */
+function buildServoGeometry(widthAlongShaft, height, length) {
+  const body = new THREE.BoxGeometry(widthAlongShaft, height, length);
+
+  const flange = new THREE.BoxGeometry(widthAlongShaft * 1.05, height * 0.16, length * 1.24);
+  flange.translate(0, height * 0.24, 0);
+
+  const labelBand = new THREE.BoxGeometry(widthAlongShaft * 1.02, height * 0.34, length * 0.56);
+
+  const hornR = Math.min(height, length) * 0.36;
+  const horn = new THREE.CylinderGeometry(hornR, hornR, widthAlongShaft * 1.22, 20);
+  horn.rotateZ(Math.PI / 2);
+
+  const screwCap = new THREE.CylinderGeometry(hornR * 0.36, hornR * 0.36, widthAlongShaft * 1.26, 14);
+  screwCap.rotateZ(Math.PI / 2);
+
+  return mergeColoredGeometries([
+    { geo: body, color: '#5b6475' },
+    { geo: flange, color: '#434b59' },
+    { geo: labelBand, color: '#3b82f6' },
+    { geo: horn, color: '#d8dee9' },
+    { geo: screwCap, color: '#2b303a' },
+  ]);
+}
 
 function ensureHudStyles() {
   if (document.getElementById('dv-asm-style')) return;
@@ -582,7 +646,7 @@ export class DuckViewer extends EventTarget {
       emissive: baseEmissive.clone(),
       emissiveIntensity: baseEmissiveIntensity,
       side: THREE.DoubleSide,
-      vertexColors: !!geometry.hasColors,
+      vertexColors: !!(geometry.hasColors || geometry.attributes.color),
       wireframe: !!this.wireframe,
     });
 
@@ -607,6 +671,7 @@ export class DuckViewer extends EventTarget {
       local: !!p.local,
       mirror: p.mirror,
       isMirror: !!p.isMirror,
+      isDetail: !!p.isDetail,
       color: p.color,
       visible: true,
       stage: p.stage ?? null,
@@ -631,69 +696,77 @@ export class DuckViewer extends EventTarget {
     return part;
   }
 
+  _partBox(part) {
+    part.mesh.updateMatrix();
+    return part.mesh.geometry.boundingBox.clone().applyMatrix4(part.mesh.matrix);
+  }
+
+  _findSymmetryPlane(byFile) {
+    const pairs = [
+      ['left_cache.stl', 'right_cache.stl'],
+      ['left_roll_to_pitch.stl', 'right_roll_to_pitch.stl'],
+      ['left_antenna_holder.stl', 'right_antenna_holder.stl'],
+      ['left_eye.stl', 'right_eye.stl'],
+      ['neck_left_sheet.stl', 'neck_right_sheet.stl'],
+    ];
+    const upIdx = this.upAxis === 'z' ? 2 : this.upAxis === 'x' ? 0 : 1;
+    const horizAxes = [0, 1, 2].filter((i) => i !== upIdx);
+    const axisNames = ['x', 'y', 'z'];
+
+    let best = null;
+    for (const [lName, rName] of pairs) {
+      const pL = byFile.get(lName);
+      const pR = byFile.get(rName);
+      if (!pL || !pR) continue;
+      const cL = this._partBox(pL).getCenter(new THREE.Vector3());
+      const cR = this._partBox(pR).getCenter(new THREE.Vector3());
+      for (const idx of horizAxes) {
+        const ax = axisNames[idx];
+        const span = Math.abs(cL[ax] - cR[ax]);
+        if (!best || span > best.span) {
+          best = {
+            axisIdx: idx,
+            axis: ax,
+            mid: (cL[ax] + cR[ax]) / 2,
+            halfSpan: span / 2,
+            span,
+            rightSign: cR[ax] >= cL[ax] ? 1 : -1,
+            source: lName,
+          };
+        }
+      }
+    }
+    return best && best.span >= 1e-4 ? best : null;
+  }
+
   /** Tự động nhân bản đối xứng các chi tiết chân/hông chỉ có 1 file STL trong print.zip. */
   _applySymmetryMirrors() {
-    const fileKey = (p) => (p.file ? p.file.split('/').pop().toLowerCase() : '');
     const byFile = new Map();
     for (const p of this.parts) {
-      if (p.isMirror || !p.file) continue;
+      if (p.isMirror || p.isDetail || !p.file) continue;
       const key = fileKey(p);
       if (!byFile.has(key)) byFile.set(key, p);
     }
 
     const candidates = this.parts.filter(
-      (p) => !p.isMirror && !p._mirrored && (p.mirror === true || (p.mirror !== false && AUTO_MIRROR_FILES.has(fileKey(p)))),
+      (p) => !p.isMirror && !p.isDetail && !p._mirrored && (p.mirror === true || (p.mirror !== false && AUTO_MIRROR_FILES.has(fileKey(p)))),
     );
     if (!candidates.length) return;
 
-    const pairs = [
-      ['left_cache.stl', 'right_cache.stl'],
-      ['left_roll_to_pitch.stl', 'right_roll_to_pitch.stl'],
-      ['left_eye.stl', 'right_eye.stl'],
-      ['neck_left_sheet.stl', 'neck_right_sheet.stl'],
-      ['left_antenna_holder.stl', 'right_antenna_holder.stl'],
-    ];
-
-    const upIdx = this.upAxis === 'z' ? 2 : this.upAxis === 'x' ? 0 : 1;
-    const horizAxes = [0, 1, 2].filter((i) => i !== upIdx);
-    const axisNames = ['x', 'y', 'z'];
-
-    const centerOf = (part) => {
-      part.mesh.updateMatrix();
-      return part.mesh.geometry.boundingBox.clone().applyMatrix4(part.mesh.matrix).getCenter(new THREE.Vector3());
-    };
-
-    let bestPair = null;
-    for (const [lName, rName] of pairs) {
-      const pL = byFile.get(lName);
-      const pR = byFile.get(rName);
-      if (!pL || !pR) continue;
-      const cL = centerOf(pL);
-      const cR = centerOf(pR);
-      for (const idx of horizAxes) {
-        const ax = axisNames[idx];
-        const span = Math.abs(cL[ax] - cR[ax]);
-        if (!bestPair || span > bestPair.span) {
-          bestPair = { axisIdx: idx, axis: ax, mid: (cL[ax] + cR[ax]) / 2, halfSpan: span / 2, span, source: lName };
-        }
-      }
-    }
-
-    if (!bestPair || bestPair.span < 1e-4) return;
-    const { axisIdx, axis, mid, halfSpan } = bestPair;
+    const sym = this._findSymmetryPlane(byFile);
+    if (!sym) return;
+    const { axisIdx, axis, mid, halfSpan } = sym;
 
     const spawned = [];
     for (const p of candidates) {
       p._mirrored = true;
-      const center = centerOf(p);
-      // Bỏ qua chi tiết nằm ngay trên mặt phẳng đối xứng để tránh chồng hình
+      const center = this._partBox(p).getCenter(new THREE.Vector3());
       if (Math.abs(center[axis] - mid) <= halfSpan * 0.05) continue;
 
       const cloned = p.mesh.geometry.clone();
       const geo = cloned.index ? cloned.toNonIndexed() : cloned;
       if (cloned.index) cloned.dispose();
 
-      // Phản xạ toạ độ đỉnh cục bộ qua gốc 0 và đảo chiều tam giác để giữ đúng hướng mặt ngoài
       const pos = geo.attributes.position;
       const arr = pos.array;
       for (let i = 0; i < pos.count; i++) {
@@ -754,13 +827,449 @@ export class DuckViewer extends EventTarget {
 
     if (spawned.length) {
       console.info(
-        `[DuckViewer] Đã tự động nhân bản ${spawned.length} chi tiết đối xứng qua trục ${axis.toUpperCase()} = ${mid.toFixed(2)} ${this.units} (tham chiếu: ${bestPair.source}).`,
+        `[DuckViewer] Đã tự động nhân bản ${spawned.length} chi tiết đối xứng qua trục ${axis.toUpperCase()} = ${mid.toFixed(2)} ${this.units}.`,
       );
+    }
+  }
+
+  /** Bổ sung 2 ăng-ten tai, 2 thấu kính mắt và 14 servo STS3215 minh hoạ không có file STL trong print.zip. */
+  _addVisualDetails() {
+    if (this.isPlaceholder || this.parts.length < 6 || this.parts.some((p) => p.isDetail)) return;
+
+    const byFile = new Map();
+    for (const p of this.parts) {
+      if (p.isMirror || p.isDetail || !p.file) continue;
+      const key = fileKey(p);
+      if (!byFile.has(key)) byFile.set(key, p);
+    }
+
+    const head = byFile.get('head.stl');
+    if (!head) return;
+    const sym = this._findSymmetryPlane(byFile);
+    if (!sym) return;
+
+    const upIdx = this.upAxis === 'z' ? 2 : this.upAxis === 'x' ? 0 : 1;
+    const symIdx = sym.axisIdx;
+    const fwdIdx = 3 - upIdx - symIdx;
+
+    const headBox = this._partBox(head);
+    const headCenter = headBox.getCenter(new THREE.Vector3());
+    const headSize = headBox.getSize(new THREE.Vector3());
+    const headHeight = headSize.getComponent(upIdx) || 1;
+
+    const trunk = byFile.get('trunk_bottom.stl') || byFile.get('trunk_top.stl');
+    const upSign = trunk
+      ? headCenter.getComponent(upIdx) >= this._partBox(trunk).getCenter(new THREE.Vector3()).getComponent(upIdx)
+        ? 1
+        : -1
+      : 1;
+    const upVec = new THREE.Vector3().setComponent(upIdx, upSign);
+    const rightVec = new THREE.Vector3().setComponent(symIdx, sym.rightSign);
+
+    const eyeL = byFile.get('left_eye.stl');
+    const eyeR = byFile.get('right_eye.stl');
+    let fwdSign = 1;
+    if (eyeL || eyeR) {
+      const refEye = this._partBox(eyeR || eyeL).getCenter(new THREE.Vector3());
+      fwdSign = refEye.getComponent(fwdIdx) >= headCenter.getComponent(fwdIdx) ? 1 : -1;
+    }
+    const fwdVec = new THREE.Vector3().setComponent(fwdIdx, fwdSign);
+
+    // 1. Hai ăng-ten tai gắn trực tiếp vào left_antenna_holder.stl & right_antenna_holder.stl
+    const antennaMounts = [
+      { key: 'left_antenna_holder.stl', name: 'Ăng-ten tai trái (minh hoạ)', side: -1 },
+      { key: 'right_antenna_holder.stl', name: 'Ăng-ten tai phải (minh hoạ)', side: 1 },
+    ];
+    for (const cfg of antennaMounts) {
+      const holder = byFile.get(cfg.key);
+      if (!holder) continue;
+      const hBox = this._partBox(holder);
+      const hCenter = hBox.getCenter(new THREE.Vector3());
+      const hSize = hBox.getSize(new THREE.Vector3());
+
+      const len = headHeight * 0.62;
+      const rBase = THREE.MathUtils.clamp(
+        Math.min(hSize.x, hSize.y, hSize.z) * 0.26,
+        headHeight * 0.035,
+        headHeight * 0.065,
+      );
+      const rTip = rBase * 0.55;
+
+      const geo = new THREE.CylinderGeometry(rTip, rBase, len, 20);
+      geo.translate(0, len * 0.5, 0);
+
+      const dir = upVec
+        .clone()
+        .multiplyScalar(0.92)
+        .addScaledVector(fwdVec, -0.32)
+        .addScaledVector(rightVec, cfg.side * 0.16)
+        .normalize();
+      const quat = new THREE.Quaternion().setFromUnitVectors(Y_AXIS, dir);
+      const anchor = hCenter.clone().addScaledVector(upVec, hSize.getComponent(upIdx) * 0.18);
+      geo.applyMatrix4(new THREE.Matrix4().compose(anchor, quat, new THREE.Vector3(1, 1, 1)));
+      geo.computeBoundingBox();
+
+      this._createPart({
+        geometry: geo,
+        index: holder.index + 0.05,
+        name: cfg.name,
+        group: holder.group,
+        color: '#2b2f38',
+        roughness: 0.42,
+        metalness: 0.2,
+        stage: holder.stage ?? 5,
+        start: Math.min(0.9, (holder.start ?? 0.84) + 0.03),
+        duration: holder.duration ?? 0.1,
+        explodeDir: holder.explodeDir ? [...holder.explodeDir] : [cfg.side * 0.65, 0.2, 1.55],
+        description: 'Chi tiết minh hoạ gắn thêm (ăng-ten rời không có file STL trong print.zip).',
+        isDetail: true,
+      });
+    }
+
+    // 2. Hai thấu kính mắt đặt lọt lòng trong left_eye.stl & right_eye.stl
+    const eyeMounts = [
+      { key: 'left_eye.stl', name: 'Thấu kính mắt trái (minh hoạ)' },
+      { key: 'right_eye.stl', name: 'Thấu kính mắt phải (minh hoạ)' },
+    ];
+    for (const cfg of eyeMounts) {
+      const eye = byFile.get(cfg.key);
+      if (!eye) continue;
+      const eBox = this._partBox(eye);
+      const eCenter = eBox.getCenter(new THREE.Vector3());
+      const eSize = eBox.getSize(new THREE.Vector3());
+
+      const radius = Math.min(eSize.getComponent(symIdx), eSize.getComponent(upIdx)) * 0.34;
+      const depth = Math.max(eSize.getComponent(fwdIdx) * 0.32, radius * 0.2);
+      if (radius <= 0) continue;
+
+      const geo = new THREE.CylinderGeometry(radius, radius * 1.03, depth, 28);
+      const quat = new THREE.Quaternion().setFromUnitVectors(Y_AXIS, fwdVec);
+      const anchor = eCenter.clone().addScaledVector(fwdVec, eSize.getComponent(fwdIdx) * 0.04);
+      geo.applyMatrix4(new THREE.Matrix4().compose(anchor, quat, new THREE.Vector3(1, 1, 1)));
+      geo.computeBoundingBox();
+
+      this._createPart({
+        geometry: geo,
+        index: eye.index + 0.05,
+        name: cfg.name,
+        group: eye.group,
+        color: '#0f1622',
+        roughness: 0.12,
+        metalness: 0.55,
+        emissive: '#38bdf8',
+        emissiveIntensity: 0.22,
+        stage: eye.stage ?? 5,
+        start: Math.min(0.9, (eye.start ?? 0.82) + 0.03),
+        duration: eye.duration ?? 0.1,
+        explodeDir: eye.explodeDir ? [...eye.explodeDir] : [0, -0.95, 1.1],
+        description: 'Thấu kính minh hoạ (LED/kính mắt rời không có file STL trong print.zip).',
+        isDetail: true,
+      });
+    }
+
+    // 3. Đủ 14 servo STS3215 minh hoạ cho các khớp cổ, đầu, hông, gối và cổ chân
+    this._addPlaceholderServos(byFile, sym, { upIdx, symIdx, fwdIdx, upSign, upVec, rightVec, fwdVec });
+  }
+
+  _addPlaceholderServos(byFile, sym, basis) {
+    const { upIdx, symIdx, fwdIdx, upSign, upVec, rightVec, fwdVec } = basis;
+    const topOf = (box) => (upSign > 0 ? box.max.getComponent(upIdx) : box.min.getComponent(upIdx));
+    const bottomOf = (box) => (upSign > 0 ? box.min.getComponent(upIdx) : box.max.getComponent(upIdx));
+
+    const stlBox = new THREE.Box3();
+    for (const p of this.parts) {
+      if (!p.isDetail) stlBox.union(this._partBox(p));
+    }
+    const asmHeight = stlBox.getSize(new THREE.Vector3()).getComponent(upIdx) || 400;
+    const mm = asmHeight / 400; // chuẩn hoá theo chiều cao ~400 mm của Open Duck Mini v2
+
+    const partsOnSide = (fname, side) =>
+      this.parts.filter((p) => {
+        if (p.isDetail || fileKey(p) !== fname) return false;
+        const c = this._partBox(p).getCenter(new THREE.Vector3());
+        const s = (c.getComponent(symIdx) - sym.mid) * sym.rightSign >= 0 ? 1 : -1;
+        return s === side;
+      });
+
+    let servoIndex = 100;
+    const addServo = ({ name, center, shaftVec, heightVec, size, stage, start, duration, explodeDir }) => {
+      const eX = shaftVec.clone().normalize();
+      const eY = heightVec.clone().normalize();
+      const eZ = new THREE.Vector3().crossVectors(eX, eY).normalize();
+      const orthoY = new THREE.Vector3().crossVectors(eZ, eX).normalize();
+
+      const geo = buildServoGeometry(size[0], size[1], size[2]);
+      const basisMat = new THREE.Matrix4().makeBasis(eX, orthoY, eZ);
+      const transMat = new THREE.Matrix4().makeTranslation(center.x, center.y, center.z);
+      geo.applyMatrix4(transMat.multiply(basisMat));
+      geo.computeBoundingBox();
+
+      this._createPart({
+        geometry: geo,
+        index: servoIndex++,
+        name,
+        group: 'Động cơ servo (minh hoạ)',
+        color: '#ffffff',
+        roughness: 0.36,
+        metalness: 0.3,
+        stage,
+        start,
+        duration,
+        explodeDir,
+        description: 'Mô hình servo STS3215 minh hoạ (phần cứng không có trong print.zip).',
+        isDetail: true,
+      });
+    };
+
+    // --- Cụm cổ & đầu (4 servo - Giai đoạn 4) ---
+    const neckL = byFile.get('neck_left_sheet.stl');
+    const neckR = byFile.get('neck_right_sheet.stl');
+    if (neckL && neckR) {
+      const bL = this._partBox(neckL);
+      const bR = this._partBox(neckR);
+      const neckBox = bL.clone().union(bR);
+      const neckC = neckBox.getCenter(new THREE.Vector3());
+      const neckH = neckBox.getSize(new THREE.Vector3()).getComponent(upIdx);
+      const span = Math.abs(bR.getCenter(new THREE.Vector3()).getComponent(symIdx) - bL.getCenter(new THREE.Vector3()).getComponent(symIdx));
+      const sheetT = (bL.getSize(new THREE.Vector3()).getComponent(symIdx) + bR.getSize(new THREE.Vector3()).getComponent(symIdx)) * 0.5;
+      const wNeck = THREE.MathUtils.clamp((span - sheetT) * 0.94, 22 * mm, 38 * mm);
+
+      // 1. Servo gật chân cổ (Neck Pitch)
+      const neckBaseC = neckC.clone();
+      neckBaseC.setComponent(symIdx, sym.mid);
+      neckBaseC.setComponent(upIdx, bottomOf(neckBox) + upSign * Math.min(neckH * 0.16, 17 * mm));
+      addServo({
+        name: 'Servo chân cổ (Neck Pitch)',
+        center: neckBaseC,
+        shaftVec: rightVec,
+        heightVec: upVec,
+        size: [wNeck, 25 * mm, 38 * mm],
+        stage: 4,
+        start: 0.59,
+        duration: 0.11,
+        explodeDir: [0, 0, 0.72],
+      });
+
+      // 2. Servo gật đầu (Head Pitch)
+      const headBot = byFile.get('head_bot_sheet.stl') || byFile.get('head_pitch_to_yaw.stl');
+      const headPitchC = neckC.clone();
+      headPitchC.setComponent(symIdx, sym.mid);
+      let topTarget = topOf(neckBox) - upSign * Math.min(neckH * 0.14, 15 * mm);
+      if (headBot) {
+        const hbBot = bottomOf(this._partBox(headBot));
+        topTarget = THREE.MathUtils.lerp(topTarget, hbBot, 0.3);
+      }
+      headPitchC.setComponent(upIdx, topTarget);
+      addServo({
+        name: 'Servo gật đầu (Head Pitch)',
+        center: headPitchC,
+        shaftVec: rightVec,
+        heightVec: upVec,
+        size: [wNeck, 25 * mm, 38 * mm],
+        stage: 4,
+        start: 0.62,
+        duration: 0.11,
+        explodeDir: [0, 0, 0.90],
+      });
+    }
+
+    // 3. Servo quay ngang đầu (Head Yaw)
+    const pYawA = byFile.get('head_pitch_to_yaw.stl') || byFile.get('head_bot_sheet.stl');
+    const pYawB = byFile.get('head_yaw_to_roll.stl');
+    if (pYawA && pYawB) {
+      const cA = this._partBox(pYawA).getCenter(new THREE.Vector3());
+      const cB = this._partBox(pYawB).getCenter(new THREE.Vector3());
+      const yawC = cA.clone().lerp(cB, 0.5);
+      yawC.setComponent(symIdx, sym.mid);
+      addServo({
+        name: 'Servo quay đầu (Head Yaw)',
+        center: yawC,
+        shaftVec: upVec,
+        heightVec: fwdVec,
+        size: [28 * mm, 24 * mm, 38 * mm],
+        stage: 4,
+        start: 0.66,
+        duration: 0.11,
+        explodeDir: [0, 0, 1.10],
+      });
+    }
+
+    // 4. Servo nghiêng đầu (Head Roll)
+    const pRollA = byFile.get('head_yaw_to_roll.stl');
+    const pRollB = byFile.get('head_roll_mount.stl');
+    if (pRollA && pRollB) {
+      const cA = this._partBox(pRollA).getCenter(new THREE.Vector3());
+      const cB = this._partBox(pRollB).getCenter(new THREE.Vector3());
+      const rollC = cA.clone().lerp(cB, 0.55);
+      rollC.setComponent(symIdx, sym.mid);
+      addServo({
+        name: 'Servo nghiêng đầu (Head Roll)',
+        center: rollC,
+        shaftVec: fwdVec,
+        heightVec: upVec,
+        size: [28 * mm, 24 * mm, 38 * mm],
+        stage: 4,
+        start: 0.68,
+        duration: 0.11,
+        explodeDir: [0, 0, 1.22],
+      });
+    }
+
+    // --- Cụm hông, gối & cổ chân 2 bên (10 servo: 5 trái + 5 phải - Giai đoạn 2 & 3) ---
+    for (const side of [-1, 1]) {
+      const sideLabel = side < 0 ? 'trái' : 'phải';
+      const rtp = byFile.get(side < 0 ? 'left_roll_to_pitch.stl' : 'right_roll_to_pitch.stl');
+      const cache = byFile.get(side < 0 ? 'left_cache.stl' : 'right_cache.stl');
+      const rmTop = partsOnSide('roll_motor_top.stl', side)[0];
+      const rmBot = partsOnSide('roll_motor_bottom.stl', side)[0];
+
+      // 1. Servo xoay trụ hông (Hip Yaw - nằm ngay trên cụm giá roll)
+      if (rmTop) {
+        const topBox = this._partBox(rmTop);
+        const yawC = topBox.getCenter(new THREE.Vector3());
+        yawC.setComponent(upIdx, topOf(topBox) + upSign * 14 * mm);
+        addServo({
+          name: `Servo xoay trụ hông ${sideLabel} (Hip Yaw)`,
+          center: yawC,
+          shaftVec: upVec,
+          heightVec: fwdVec,
+          size: [28 * mm, 24 * mm, 36 * mm],
+          stage: 2,
+          start: 0.21,
+          duration: 0.11,
+          explodeDir: [side * 0.40, 0, -0.30],
+        });
+      } else if (rtp) {
+        const rtpC = this._partBox(rtp).getCenter(new THREE.Vector3());
+        addServo({
+          name: `Servo xoay trụ hông ${sideLabel} (Hip Yaw)`,
+          center: rtpC.clone().addScaledVector(rightVec, -side * 22 * mm).addScaledVector(upVec, 24 * mm),
+          shaftVec: upVec,
+          heightVec: fwdVec,
+          size: [28 * mm, 24 * mm, 36 * mm],
+          stage: 2,
+          start: 0.21,
+          duration: 0.11,
+          explodeDir: [side * 0.40, 0, -0.30],
+        });
+      }
+
+      // 2. Servo xoay hông (Hip Roll)
+      if (rmTop && rmBot) {
+        const rmBox = this._partBox(rmTop).union(this._partBox(rmBot));
+        const rmSz = rmBox.getSize(new THREE.Vector3());
+        addServo({
+          name: `Servo xoay hông ${sideLabel} (Hip Roll)`,
+          center: rmBox.getCenter(new THREE.Vector3()),
+          shaftVec: fwdVec,
+          heightVec: upVec,
+          size: [
+            THREE.MathUtils.clamp(rmSz.getComponent(fwdIdx) * 0.85, 24 * mm, 36 * mm),
+            THREE.MathUtils.clamp(rmSz.getComponent(upIdx) * 0.80, 22 * mm, 32 * mm),
+            THREE.MathUtils.clamp(rmSz.getComponent(symIdx) * 0.85, 24 * mm, 40 * mm),
+          ],
+          stage: 2,
+          start: 0.23,
+          duration: 0.12,
+          explodeDir: [side * 0.55, 0, -0.50],
+        });
+      } else if (rtp) {
+        const rtpC = this._partBox(rtp).getCenter(new THREE.Vector3());
+        addServo({
+          name: `Servo xoay hông ${sideLabel} (Hip Roll)`,
+          center: rtpC.clone().addScaledVector(rightVec, -side * 22 * mm),
+          shaftVec: fwdVec,
+          heightVec: upVec,
+          size: [30 * mm, 25 * mm, 38 * mm],
+          stage: 2,
+          start: 0.23,
+          duration: 0.12,
+          explodeDir: [side * 0.55, 0, -0.50],
+        });
+      }
+
+      // 3. Servo bước hông (Hip Pitch)
+      if (rtp && cache) {
+        const rtpBox = this._partBox(rtp);
+        const cacheBox = this._partBox(cache);
+        const rtpC = rtpBox.getCenter(new THREE.Vector3());
+        const cacheC = cacheBox.getCenter(new THREE.Vector3());
+        const cacheH = cacheBox.getSize(new THREE.Vector3()).getComponent(upIdx);
+        const hipPitchC = new THREE.Vector3();
+        hipPitchC.setComponent(symIdx, THREE.MathUtils.lerp(rtpC.getComponent(symIdx), cacheC.getComponent(symIdx), 0.45));
+        hipPitchC.setComponent(upIdx, THREE.MathUtils.lerp(rtpC.getComponent(upIdx), topOf(cacheBox) - upSign * cacheH * 0.26, 0.45));
+        hipPitchC.setComponent(fwdIdx, THREE.MathUtils.lerp(rtpC.getComponent(fwdIdx), cacheC.getComponent(fwdIdx), 0.35));
+        addServo({
+          name: `Servo khớp hông ${sideLabel} (Hip Pitch)`,
+          center: hipPitchC,
+          shaftVec: rightVec,
+          heightVec: upVec,
+          size: [30 * mm, 25 * mm, 38 * mm],
+          stage: 2,
+          start: 0.29,
+          duration: 0.11,
+          explodeDir: [side * 1.0, 0, -0.28],
+        });
+      }
+
+      // 4. Servo đầu gối (Knee Pitch) & 5. Servo cổ chân (Ankle Pitch)
+      const shins = [
+        ...partsOnSide('knee_to_ankle_left_sheet.stl', side),
+        ...partsOnSide('knee_to_ankle_right_sheet.stl', side),
+      ];
+      if (shins.length) {
+        const shinBox = shins.reduce((b, p) => b.union(this._partBox(p)), new THREE.Box3());
+        const shinC = shinBox.getCenter(new THREE.Vector3());
+        const shinSz = shinBox.getSize(new THREE.Vector3());
+        const wShin = THREE.MathUtils.clamp(shinSz.getComponent(symIdx) * 0.78, 24 * mm, 36 * mm);
+
+        const kneeC = shinC.clone();
+        let kneeUp = topOf(shinBox) + upSign * 3 * mm;
+        if (cache) {
+          const cacheBox = this._partBox(cache);
+          const cacheBot = bottomOf(cacheBox);
+          kneeUp = THREE.MathUtils.lerp(kneeUp, cacheBot, 0.35);
+          kneeC.setComponent(fwdIdx, THREE.MathUtils.lerp(shinC.getComponent(fwdIdx), cacheBox.getCenter(new THREE.Vector3()).getComponent(fwdIdx), 0.25));
+        }
+        kneeC.setComponent(upIdx, kneeUp);
+        addServo({
+          name: `Servo đầu gối ${sideLabel} (Knee Pitch)`,
+          center: kneeC,
+          shaftVec: rightVec,
+          heightVec: upVec,
+          size: [wShin, 25 * mm, 38 * mm],
+          stage: 2,
+          start: 0.33,
+          duration: 0.11,
+          explodeDir: [side * 0.90, 0, -0.62],
+        });
+
+        const foot = partsOnSide('foot_top.stl', side)[0];
+        if (foot) {
+          const footBox = this._partBox(foot);
+          const footC = footBox.getCenter(new THREE.Vector3());
+          const ankleC = shinC.clone();
+          ankleC.setComponent(symIdx, THREE.MathUtils.lerp(shinC.getComponent(symIdx), footC.getComponent(symIdx), 0.4));
+          ankleC.setComponent(upIdx, (bottomOf(shinBox) + topOf(footBox)) * 0.5);
+          addServo({
+            name: `Servo cổ chân ${sideLabel} (Ankle Pitch)`,
+            center: ankleC,
+            shaftVec: rightVec,
+            heightVec: upVec,
+            size: [wShin, 25 * mm, 38 * mm],
+            stage: 3,
+            start: 0.43,
+            duration: 0.11,
+            explodeDir: [side * 0.45, -0.15, -0.88],
+          });
+        }
+      }
     }
   }
 
   _finish() {
     this._applySymmetryMirrors();
+    this._addVisualDetails();
     this.parts.sort((a, b) => a.index - b.index);
     this._prepareStages();
     this._fit();
