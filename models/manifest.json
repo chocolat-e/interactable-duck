@@ -2,5 +2,636 @@
   "name": "Interactable Duck",
   "units": "mm",
   "upAxis": "z",
-  "parts": []
+  "parts": [
+    {
+      "file": "trunk_bottom.stl",
+      "name": "Khung thân dưới",
+      "group": "1. Khung thân & pin",
+      "qty": 1,
+      "color": "#f2f2ef",
+      "stage": 1,
+      "start": 0.0,
+      "duration": 0.12,
+      "explodeDir": [
+        0,
+        0,
+        -0.35
+      ],
+      "description": "Khung lõi dưới làm trục neo chính cho cụm thân."
+    },
+    {
+      "file": "trunk_top.stl",
+      "name": "Khung thân trên",
+      "group": "1. Khung thân & pin",
+      "qty": 1,
+      "color": "#f2f2ef",
+      "stage": 1,
+      "start": 0.04,
+      "duration": 0.12,
+      "explodeDir": [
+        0,
+        0,
+        0.45
+      ],
+      "description": "Khung lõi trên ghép trực tiếp lên khung thân dưới."
+    },
+    {
+      "file": "body_middle_bottom.stl",
+      "name": "Vỏ giữa dưới",
+      "group": "1. Khung thân & pin",
+      "qty": 1,
+      "color": "#e4e6eb",
+      "stage": 1,
+      "start": 0.07,
+      "duration": 0.12,
+      "explodeDir": [
+        0,
+        0,
+        -0.55
+      ],
+      "description": "Phần vỏ giữa phía dưới bao quanh khung thân."
+    },
+    {
+      "file": "body_middle_top.stl",
+      "name": "Vỏ giữa trên",
+      "group": "1. Khung thân & pin",
+      "qty": 1,
+      "color": "#e4e6eb",
+      "stage": 1,
+      "start": 0.09,
+      "duration": 0.12,
+      "explodeDir": [
+        0,
+        0,
+        0.65
+      ],
+      "description": "Phần vỏ giữa phía trên bao quanh khung thân."
+    },
+    {
+      "file": "body_front.stl",
+      "name": "Ốp thân trước",
+      "group": "1. Khung thân & pin",
+      "qty": 1,
+      "color": "#ffc83d",
+      "stage": 1,
+      "start": 0.12,
+      "duration": 0.12,
+      "explodeDir": [
+        0,
+        -0.85,
+        0.08
+      ],
+      "description": "Ốp bảo vệ mặt trước thân vịt."
+    },
+    {
+      "file": "body_back.stl",
+      "name": "Ốp thân sau",
+      "group": "1. Khung thân & pin",
+      "qty": 1,
+      "color": "#ffc83d",
+      "stage": 1,
+      "start": 0.14,
+      "duration": 0.12,
+      "explodeDir": [
+        0,
+        0.85,
+        0.08
+      ],
+      "description": "Ốp bảo vệ mặt sau thân vịt."
+    },
+    {
+      "file": "battery_pack_lid.stl",
+      "name": "Nắp khoang pin",
+      "group": "1. Khung thân & pin",
+      "qty": 1,
+      "color": "#4a4f5a",
+      "stage": 1,
+      "start": 0.16,
+      "duration": 0.1,
+      "explodeDir": [
+        0,
+        1.15,
+        0.15
+      ],
+      "description": "Nắp đóng khoang chứa pin."
+    },
+    {
+      "file": "roll_motor_top.stl",
+      "name": "Giá động cơ roll trên",
+      "group": "2. Hông & chân",
+      "qty": 2,
+      "color": "#6b7280",
+      "roughness": 0.45,
+      "metalness": 0.15,
+      "stage": 2,
+      "start": 0.22,
+      "duration": 0.12,
+      "explodeDir": [
+        0,
+        0,
+        -0.45
+      ],
+      "description": "Cụm giữ trên của servo xoay hông (in 2 chiếc cho 2 bên)."
+    },
+    {
+      "file": "roll_motor_bottom.stl",
+      "name": "Giá động cơ roll dưới",
+      "group": "2. Hông & chân",
+      "qty": 2,
+      "color": "#6b7280",
+      "roughness": 0.45,
+      "metalness": 0.15,
+      "stage": 2,
+      "start": 0.24,
+      "duration": 0.12,
+      "explodeDir": [
+        0,
+        0,
+        -0.65
+      ],
+      "description": "Cụm giữ dưới của servo xoay hông (in 2 chiếc cho 2 bên)."
+    },
+    {
+      "file": "left_roll_to_pitch.stl",
+      "name": "Khớp hông trái (roll-pitch)",
+      "group": "2. Hông & chân",
+      "qty": 1,
+      "color": "#d6d9e0",
+      "stage": 2,
+      "start": 0.27,
+      "duration": 0.12,
+      "explodeDir": [
+        -0.9,
+        0,
+        -0.3
+      ],
+      "description": "Khớp chuyển trục roll sang pitch bên chân trái."
+    },
+    {
+      "file": "right_roll_to_pitch.stl",
+      "name": "Khớp hông phải (roll-pitch)",
+      "group": "2. Hông & chân",
+      "qty": 1,
+      "color": "#d6d9e0",
+      "stage": 2,
+      "start": 0.27,
+      "duration": 0.12,
+      "explodeDir": [
+        0.9,
+        0,
+        -0.3
+      ],
+      "description": "Khớp chuyển trục roll sang pitch bên chân phải."
+    },
+    {
+      "file": "left_cache.stl",
+      "name": "Nắp che hông trái",
+      "group": "2. Hông & chân",
+      "qty": 1,
+      "color": "#ff8a3d",
+      "stage": 2,
+      "start": 0.31,
+      "duration": 0.1,
+      "explodeDir": [
+        -1.2,
+        0,
+        -0.2
+      ],
+      "description": "Ốp che dây và khớp hông bên trái."
+    },
+    {
+      "file": "right_cache.stl",
+      "name": "Nắp che hông phải",
+      "group": "2. Hông & chân",
+      "qty": 1,
+      "color": "#ff8a3d",
+      "stage": 2,
+      "start": 0.31,
+      "duration": 0.1,
+      "explodeDir": [
+        1.2,
+        0,
+        -0.2
+      ],
+      "description": "Ốp che dây và khớp hông bên phải."
+    },
+    {
+      "file": "knee_to_ankle_left_sheet.stl",
+      "name": "Tấm cẳng chân trái",
+      "group": "2. Hông & chân",
+      "qty": 1,
+      "color": "#e4e6eb",
+      "stage": 2,
+      "start": 0.34,
+      "duration": 0.12,
+      "explodeDir": [
+        -0.85,
+        0,
+        -0.8
+      ],
+      "description": "Thanh nối từ khớp gối xuống cổ chân trái."
+    },
+    {
+      "file": "knee_to_ankle_right_sheet.stl",
+      "name": "Tấm cẳng chân phải",
+      "group": "2. Hông & chân",
+      "qty": 1,
+      "color": "#e4e6eb",
+      "stage": 2,
+      "start": 0.34,
+      "duration": 0.12,
+      "explodeDir": [
+        0.85,
+        0,
+        -0.8
+      ],
+      "description": "Thanh nối từ khớp gối xuống cổ chân phải."
+    },
+    {
+      "file": "leg_spacer.stl",
+      "name": "Đệm trục chân",
+      "group": "2. Hông & chân",
+      "qty": 2,
+      "color": "#4a4f5a",
+      "stage": 2,
+      "start": 0.38,
+      "duration": 0.1,
+      "explodeDir": [
+        0,
+        -0.55,
+        -0.75
+      ],
+      "description": "Khâu đệm căn khe hở cụm chân (in 2 chiếc)."
+    },
+    {
+      "file": "foot_top.stl",
+      "name": "Thân bàn chân trên",
+      "group": "3. Bàn chân",
+      "qty": 2,
+      "color": "#ff8a3d",
+      "stage": 3,
+      "start": 0.44,
+      "duration": 0.12,
+      "explodeDir": [
+        0,
+        -0.15,
+        -0.95
+      ],
+      "description": "Phần trên bàn chân nối với cổ chân (in 2 chiếc)."
+    },
+    {
+      "file": "foot_side.stl",
+      "name": "Ốp hông bàn chân",
+      "group": "3. Bàn chân",
+      "qty": 2,
+      "color": "#ffc83d",
+      "stage": 3,
+      "start": 0.47,
+      "duration": 0.11,
+      "explodeDir": [
+        0.45,
+        -0.15,
+        -1.05
+      ],
+      "description": "Ốp bảo vệ cạnh bàn chân (in 2 chiếc)."
+    },
+    {
+      "file": "foot_bottom_pla.stl",
+      "name": "Đế bàn chân cứng (PLA)",
+      "group": "3. Bàn chân",
+      "qty": 2,
+      "color": "#4a4f5a",
+      "stage": 3,
+      "start": 0.5,
+      "duration": 0.11,
+      "explodeDir": [
+        0,
+        -0.15,
+        -1.2
+      ],
+      "description": "Lớp đế chịu lực in bằng PLA (in 2 chiếc)."
+    },
+    {
+      "file": "foot_bottom_tpu.stl",
+      "name": "Đế chống trượt (TPU)",
+      "group": "3. Bàn chân",
+      "qty": 2,
+      "color": "#262930",
+      "roughness": 0.9,
+      "metalness": 0.0,
+      "stage": 3,
+      "start": 0.53,
+      "duration": 0.11,
+      "explodeDir": [
+        0,
+        -0.15,
+        -1.4
+      ],
+      "description": "Lớp đế bám sàn in bằng nhựa dẻo TPU (in 2 chiếc)."
+    },
+    {
+      "file": "neck_left_sheet.stl",
+      "name": "Thanh cổ trái",
+      "group": "4. Cổ & khớp đầu",
+      "qty": 1,
+      "color": "#e4e6eb",
+      "stage": 4,
+      "start": 0.6,
+      "duration": 0.11,
+      "explodeDir": [
+        -0.55,
+        0,
+        0.8
+      ],
+      "description": "Tấm kết cấu cổ bên trái."
+    },
+    {
+      "file": "neck_right_sheet.stl",
+      "name": "Thanh cổ phải",
+      "group": "4. Cổ & khớp đầu",
+      "qty": 1,
+      "color": "#e4e6eb",
+      "stage": 4,
+      "start": 0.6,
+      "duration": 0.11,
+      "explodeDir": [
+        0.55,
+        0,
+        0.8
+      ],
+      "description": "Tấm kết cấu cổ bên phải."
+    },
+    {
+      "file": "head_bot_sheet.stl",
+      "name": "Tấm đáy cụm đầu",
+      "group": "4. Cổ & khớp đầu",
+      "qty": 1,
+      "color": "#d6d9e0",
+      "stage": 4,
+      "start": 0.63,
+      "duration": 0.11,
+      "explodeDir": [
+        0,
+        0,
+        0.95
+      ],
+      "description": "Mặt đáy liên kết cổ với cơ cấu đầu."
+    },
+    {
+      "file": "head_pitch_to_yaw.stl",
+      "name": "Khớp cổ pitch-yaw",
+      "group": "4. Cổ & khớp đầu",
+      "qty": 1,
+      "color": "#6b7280",
+      "roughness": 0.45,
+      "metalness": 0.15,
+      "stage": 4,
+      "start": 0.65,
+      "duration": 0.11,
+      "explodeDir": [
+        0,
+        0,
+        1.05
+      ],
+      "description": "Khớp trung gian gật đầu và quay ngang."
+    },
+    {
+      "file": "head_yaw_to_roll.stl",
+      "name": "Khớp cổ yaw-roll",
+      "group": "4. Cổ & khớp đầu",
+      "qty": 1,
+      "color": "#6b7280",
+      "roughness": 0.45,
+      "metalness": 0.15,
+      "stage": 4,
+      "start": 0.67,
+      "duration": 0.11,
+      "explodeDir": [
+        0,
+        0,
+        1.15
+      ],
+      "description": "Khớp chuyển trục quay ngang sang nghiêng đầu."
+    },
+    {
+      "file": "head_roll_mount.stl",
+      "name": "Giá gắn roll vào đầu",
+      "group": "4. Cổ & khớp đầu",
+      "qty": 1,
+      "color": "#4a4f5a",
+      "roughness": 0.45,
+      "metalness": 0.15,
+      "stage": 4,
+      "start": 0.69,
+      "duration": 0.11,
+      "explodeDir": [
+        0,
+        0,
+        1.25
+      ],
+      "description": "Giá đỡ cố định vỏ đầu lên khớp roll."
+    },
+    {
+      "file": "head.stl",
+      "name": "Vỏ đầu chính",
+      "group": "5. Đầu, mắt, đèn & loa",
+      "qty": 1,
+      "color": "#f2f2ef",
+      "stage": 5,
+      "start": 0.76,
+      "duration": 0.13,
+      "explodeDir": [
+        0,
+        0,
+        1.35
+      ],
+      "description": "Khối vỏ đầu chính của robot vịt."
+    },
+    {
+      "file": "left_eye.stl",
+      "name": "Mắt trái",
+      "group": "5. Đầu, mắt, đèn & loa",
+      "qty": 1,
+      "color": "#1d1f24",
+      "roughness": 0.18,
+      "metalness": 0.2,
+      "stage": 5,
+      "start": 0.82,
+      "duration": 0.1,
+      "explodeDir": [
+        -0.5,
+        -0.9,
+        1.1
+      ],
+      "description": "Cụm mắt trái gắn mặt trước đầu."
+    },
+    {
+      "file": "right_eye.stl",
+      "name": "Mắt phải",
+      "group": "5. Đầu, mắt, đèn & loa",
+      "qty": 1,
+      "color": "#1d1f24",
+      "roughness": 0.18,
+      "metalness": 0.2,
+      "stage": 5,
+      "start": 0.82,
+      "duration": 0.1,
+      "explodeDir": [
+        0.5,
+        -0.9,
+        1.1
+      ],
+      "description": "Cụm mắt phải gắn mặt trước đầu."
+    },
+    {
+      "file": "left_antenna_holder.stl",
+      "name": "Giá ăng-ten trái",
+      "group": "5. Đầu, mắt, đèn & loa",
+      "qty": 1,
+      "color": "#ffc83d",
+      "stage": 5,
+      "start": 0.84,
+      "duration": 0.1,
+      "explodeDir": [
+        -0.65,
+        0.2,
+        1.5
+      ],
+      "description": "Ngàm gắn ăng-ten bên trái."
+    },
+    {
+      "file": "right_antenna_holder.stl",
+      "name": "Giá ăng-ten phải",
+      "group": "5. Đầu, mắt, đèn & loa",
+      "qty": 1,
+      "color": "#ffc83d",
+      "stage": 5,
+      "start": 0.84,
+      "duration": 0.1,
+      "explodeDir": [
+        0.65,
+        0.2,
+        1.5
+      ],
+      "description": "Ngàm gắn ăng-ten bên phải."
+    },
+    {
+      "file": "flash_light_module.stl",
+      "name": "Cụm đèn pha",
+      "group": "5. Đầu, mắt, đèn & loa",
+      "qty": 1,
+      "color": "#4a4f5a",
+      "stage": 5,
+      "start": 0.85,
+      "duration": 0.1,
+      "explodeDir": [
+        0,
+        -1.0,
+        1.15
+      ],
+      "description": "Vỏ giữ cụm đèn chiếu sáng."
+    },
+    {
+      "file": "flash_reflector_interface.stl",
+      "name": "Đế chóa phản xạ",
+      "group": "5. Đầu, mắt, đèn & loa",
+      "qty": 1,
+      "color": "#d6d9e0",
+      "roughness": 0.3,
+      "metalness": 0.35,
+      "stage": 5,
+      "start": 0.88,
+      "duration": 0.09,
+      "explodeDir": [
+        0,
+        -1.2,
+        1.15
+      ],
+      "description": "Vòng ghép chóa phản xạ vào cụm đèn."
+    },
+    {
+      "file": "bulb.stl",
+      "name": "Bóng đèn",
+      "group": "5. Đầu, mắt, đèn & loa",
+      "qty": 1,
+      "color": "#fff3b0",
+      "roughness": 0.2,
+      "metalness": 0.05,
+      "emissive": "#ffd54f",
+      "emissiveIntensity": 0.45,
+      "stage": 5,
+      "start": 0.91,
+      "duration": 0.09,
+      "explodeDir": [
+        0,
+        -1.4,
+        1.15
+      ],
+      "description": "Chao/bóng đèn phía trước."
+    },
+    {
+      "file": "speaker_stand.stl",
+      "name": "Giá đỡ loa",
+      "group": "5. Đầu, mắt, đèn & loa",
+      "qty": 1,
+      "color": "#4a4f5a",
+      "stage": 5,
+      "start": 0.87,
+      "duration": 0.1,
+      "explodeDir": [
+        0,
+        0.9,
+        1.2
+      ],
+      "description": "Khung giữ loa bên trong cụm đầu."
+    },
+    {
+      "file": "speaker_interface.stl",
+      "name": "Mặt ghép loa",
+      "group": "5. Đầu, mắt, đèn & loa",
+      "qty": 1,
+      "color": "#9ca3af",
+      "stage": 5,
+      "start": 0.9,
+      "duration": 0.1,
+      "explodeDir": [
+        0,
+        1.15,
+        1.2
+      ],
+      "description": "Đế liên kết loa với giá đỡ."
+    }
+  ],
+  "animation": {
+    "assembleMs": 3600,
+    "explodeMs": 2200,
+    "explodeScale": 0.36
+  },
+  "stages": [
+    {
+      "id": 1,
+      "name": "Khung thân & pin",
+      "end": 0.26
+    },
+    {
+      "id": 2,
+      "name": "Hông & chân",
+      "end": 0.48
+    },
+    {
+      "id": 3,
+      "name": "Bàn chân",
+      "end": 0.64
+    },
+    {
+      "id": 4,
+      "name": "Cổ & khớp đầu",
+      "end": 0.8
+    },
+    {
+      "id": 5,
+      "name": "Đầu, mắt, đèn & loa",
+      "end": 1.0
+    }
+  ]
 }

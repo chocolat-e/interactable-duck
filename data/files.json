@@ -6,11 +6,11 @@
     },
     {
       "path": "assets/css/app.css",
-      "size": 29954
+      "size": 30518
     },
     {
       "path": "assets/img/duck.svg",
-      "size": 402
+      "size": 403
     },
     {
       "path": "assets/js/app.js",
@@ -22,7 +22,7 @@
     },
     {
       "path": "assets/js/duck-viewer.js",
-      "size": 16712
+      "size": 33451
     },
     {
       "path": "assets/js/files.js",
@@ -30,7 +30,7 @@
     },
     {
       "path": "assets/js/github.js",
-      "size": 833
+      "size": 853
     },
     {
       "path": "assets/js/markdown.js",
@@ -38,35 +38,35 @@
     },
     {
       "path": "assets/js/overview.js",
-      "size": 4491
+      "size": 4588
     },
     {
       "path": "assets/js/placeholder-duck.js",
-      "size": 2176
+      "size": 2215
     },
     {
       "path": "assets/js/util.js",
-      "size": 2828
+      "size": 2893
     },
     {
       "path": "assets/js/wiring-tab.js",
-      "size": 1019
+      "size": 1046
     },
     {
       "path": "assets/js/wiring.js",
-      "size": 29721
+      "size": 31205
     },
     {
       "path": "docs/01-gioi-thieu/01-tong-quan.md",
-      "size": 1148
+      "size": 1169
     },
     {
       "path": "docs/01-gioi-thieu/_meta.json",
-      "size": 30
+      "size": 31
     },
     {
       "path": "docs/02-phan-cung/01-huong-dan-in.md",
-      "size": 562
+      "size": 575
     },
     {
       "path": "docs/02-phan-cung/02-danh-sach-vat-tu.md",
@@ -74,23 +74,23 @@
     },
     {
       "path": "docs/02-phan-cung/03-lap-rap.md",
-      "size": 353
+      "size": 356
     },
     {
       "path": "docs/02-phan-cung/04-so-do-dien.md",
-      "size": 3929
+      "size": 3979
     },
     {
       "path": "docs/02-phan-cung/_meta.json",
-      "size": 29
+      "size": 30
     },
     {
       "path": "docs/03-phan-mem/01-cai-dat.md",
-      "size": 847
+      "size": 871
     },
     {
       "path": "docs/03-phan-mem/_meta.json",
-      "size": 28
+      "size": 29
     },
     {
       "path": "electronics/open_duck_mini_v2_wiring_diagram.drawio",
@@ -102,7 +102,7 @@
     },
     {
       "path": "electronics/so-do-dien.json",
-      "size": 20146
+      "size": 20491
     },
     {
       "path": "index.html",
@@ -113,8 +113,152 @@
       "size": 11558
     },
     {
+      "path": "models/battery_pack_lid.stl",
+      "size": 97184
+    },
+    {
+      "path": "models/body_back.stl",
+      "size": 353884
+    },
+    {
+      "path": "models/body_front.stl",
+      "size": 195384
+    },
+    {
+      "path": "models/body_middle_bottom.stl",
+      "size": 339884
+    },
+    {
+      "path": "models/body_middle_top.stl",
+      "size": 244684
+    },
+    {
+      "path": "models/bulb.stl",
+      "size": 139884
+    },
+    {
+      "path": "models/flash_light_module.stl",
+      "size": 328784
+    },
+    {
+      "path": "models/flash_reflector_interface.stl",
+      "size": 44484
+    },
+    {
+      "path": "models/foot_bottom_pla.stl",
+      "size": 48084
+    },
+    {
+      "path": "models/foot_bottom_tpu.stl",
+      "size": 77384
+    },
+    {
+      "path": "models/foot_side.stl",
+      "size": 190084
+    },
+    {
+      "path": "models/foot_top.stl",
+      "size": 181384
+    },
+    {
+      "path": "models/head.stl",
+      "size": 1784584
+    },
+    {
+      "path": "models/head_bot_sheet.stl",
+      "size": 238884
+    },
+    {
+      "path": "models/head_pitch_to_yaw.stl",
+      "size": 535584
+    },
+    {
+      "path": "models/head_roll_mount.stl",
+      "size": 228284
+    },
+    {
+      "path": "models/head_yaw_to_roll.stl",
+      "size": 281884
+    },
+    {
+      "path": "models/knee_to_ankle_left_sheet.stl",
+      "size": 227284
+    },
+    {
+      "path": "models/knee_to_ankle_right_sheet.stl",
+      "size": 232284
+    },
+    {
+      "path": "models/left_antenna_holder.stl",
+      "size": 72184
+    },
+    {
+      "path": "models/left_cache.stl",
+      "size": 86984
+    },
+    {
+      "path": "models/left_eye.stl",
+      "size": 106084
+    },
+    {
+      "path": "models/left_roll_to_pitch.stl",
+      "size": 398884
+    },
+    {
+      "path": "models/leg_spacer.stl",
+      "size": 114684
+    },
+    {
       "path": "models/manifest.json",
-      "size": 89
+      "size": 15234
+    },
+    {
+      "path": "models/neck_left_sheet.stl",
+      "size": 171484
+    },
+    {
+      "path": "models/neck_right_sheet.stl",
+      "size": 175084
+    },
+    {
+      "path": "models/right_antenna_holder.stl",
+      "size": 72084
+    },
+    {
+      "path": "models/right_cache.stl",
+      "size": 86984
+    },
+    {
+      "path": "models/right_eye.stl",
+      "size": 114684
+    },
+    {
+      "path": "models/right_roll_to_pitch.stl",
+      "size": 398884
+    },
+    {
+      "path": "models/roll_motor_bottom.stl",
+      "size": 68084
+    },
+    {
+      "path": "models/roll_motor_top.stl",
+      "size": 183784
+    },
+    {
+      "path": "models/speaker_interface.stl",
+      "size": 115884
+    },
+    {
+      "path": "models/speaker_stand.stl",
+      "size": 1069584
+    },
+    {
+      "path": "models/trunk_bottom.stl",
+      "size": 222384
+    },
+    {
+      "path": "models/trunk_top.stl",
+      "size": 723884
     },
     {
       "path": "project.json",
@@ -122,11 +266,11 @@
     },
     {
       "path": "README.md",
-      "size": 4359
+      "size": 5742
     },
     {
       "path": "scripts/build_data.py",
-      "size": 4546
+      "size": 4676
     }
   ]
 }
